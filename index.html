@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b2723" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071b19" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,155 +11,1207 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>PakVault — Device Registry &amp; Shop POS</title>
+  <title>PakVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(160deg, #071b19 0%, #0b2723 55%, #0f766e 100%);
-      color: #fff;
-      min-height: 100vh;
-      display: flex;
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f2f6f5;
+      color: #102a27;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      user-select: none;
+    }
+    input, select, textarea { user-select: text; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .pv-urdu { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', sans-serif; line-height: 2.3; }
+    .field {
+      width: 100%;
+      border: 1.5px solid #d5e3df;
+      border-radius: 14px;
+      padding: 11px 13px;
+      min-height: 46px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: #102a27;
+    }
+    .field:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+    .field-label { display: block; font-size: 12px; font-weight: 800; color: #314a44; margin-bottom: 5px; }
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-    .card {
-      max-width: 400px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(94, 234, 212, 0.3);
-      border-radius: 28px;
-      padding: 32px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    img {
-      width: 84px;
-      height: 84px;
-      border-radius: 22px;
-      margin: 0 auto 16px;
-      display: block;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
-    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-    p { font-size: 13px; color: #b4cfc9; margin-top: 8px; line-height: 1.55; }
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #2dd4bf;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 22px auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .setup-box {
-      display: none;
-      margin-top: 18px;
-      text-align: left;
-      background: rgba(7, 27, 25, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    .setup-box label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fde68a;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-    .setup-box input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid #1f5c52;
-      background: #fff;
-      color: #0b2723;
-      font-size: 13px;
-      font-family: monospace;
-      margin-bottom: 10px;
-    }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: #fbbf24;
-      color: #1c1100;
+      gap: 7px;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-height: 46px;
+      font-size: 13.5px;
       font-weight: 800;
-      font-size: 13px;
       cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-primary:hover { background: #115e59; }
+    .btn-dark { background: #0b2723; color: #fff; }
+    .btn-gold { background: #fbbf24; color: #1c1100; }
+    .btn-outline { border: 1.5px solid #d5e3df; background: #fff; color: #102a27; }
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-red { background: #fee2e2; color: #991b1b; }
+    .tag-slate { background: #edf2f1; color: #52645f; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .mob-nav-bar { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .mob-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #718681;
+      padding: 7px 4px;
+      flex: 1;
+      cursor: pointer;
+      border-radius: 12px;
+      min-height: 48px;
+    }
+    .mob-nav-btn.active { color: #0f766e; background: #f0fdfa; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 20, 18, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 80;
+      backdrop-filter: blur(3px);
+    }
+    .modal-bg.open { display: flex; }
   </style>
 </head>
-<body>
-  <div class="card">
-    <img src="./icon-192.png" alt="PakVault" />
-    <h1>PakVault</h1>
-    <p id="statusMsg">Launching PakVault Digital Device Vault...</p>
-    <div id="loader" class="spinner"></div>
+<body class="min-h-screen flex flex-col pb-24">
 
-    <div id="setupBox" class="setup-box">
-      <label for="portalUrlInput">Enter Active Website / Live Link URL</label>
-      <input id="portalUrlInput" type="url" placeholder="https://your-site.localsite.io/" />
-      <button type="button" class="btn" onclick="saveAndLaunch()">Open PakVault App &rarr;</button>
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-16 inset-x-0 z-[95] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- NATIVE EASYPAISA-STYLE TOP APP HEADER (ZERO BROWSER CHROME)           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#071b19] text-white px-4 py-3 shadow-md border-b border-teal-800/60">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <button type="button" onclick="goAppHome()" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer">
+        <div class="relative w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-emerald-600 text-[#071b19] font-black text-sm flex items-center justify-center shrink-0 border-2 border-teal-300/70 shadow">
+          <span id="hdrAvatar">PV</span>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#071b19]"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hdrTitle" class="font-extrabold text-sm text-white truncate">PakVault</span>
+            <span id="hdrBadge" class="px-2 py-0.5 rounded-full bg-teal-500/25 border border-teal-400/50 text-teal-200 text-[9px] font-extrabold uppercase shrink-0">App</span>
+          </div>
+          <div id="hdrSub" class="text-[10.5px] text-teal-200/80 mono truncate">Digital Device Vault</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 3-Language Toggle: EN | RU | اردو -->
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-white/10 border border-teal-700/60 text-[10px] font-extrabold">
+          <button type="button" data-lang="english" onclick="setAppLang('english')" class="lang-btn px-2 py-1 rounded-lg bg-[#0b2723] text-white cursor-pointer">EN</button>
+          <button type="button" data-lang="roman" onclick="setAppLang('roman')" class="lang-btn px-2 py-1 rounded-lg text-teal-200 cursor-pointer">RU</button>
+          <button type="button" data-lang="urdu" onclick="setAppLang('urdu')" class="lang-btn px-2 py-1 rounded-lg text-teal-200 cursor-pointer">اردو</button>
+        </div>
+        <!-- Server Connection Settings Gear -->
+        <button type="button" onclick="openServerModal()" title="Server Link Settings" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-teal-200 cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN MOBILE APP VIEWPORT (ONLY LOGIN, SIGNUP & USER/SHOP ACTIONS)     -->
+  <!-- ===================================================================== -->
+  <main id="appMain" class="flex-1 max-w-lg w-full mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: EASYPAISA-STYLE HOME (GUEST: LOGIN & SIGNUP FOR BOTH ROLES)-->
+    <!-- =================================================================== -->
+    <section id="scr-guest-home" class="app-scr space-y-4 fade-in">
+      <!-- Top EasyPaisa Account Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-[#071b19] via-[#0d332d] to-[#0f766e] text-white p-5 shadow-xl border border-teal-500/30 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <img src="./icon-192.png" alt="PakVault" class="w-7 h-7 rounded-lg" />
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-teal-200">PakVault Digital Tijori</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#1c1100] text-[9.5px] font-black uppercase">Official App</span>
+        </div>
+        <div>
+          <h1 data-i18n="welcome_title" class="text-lg sm:text-xl font-extrabold leading-snug text-white">Assalam-o-Alaikum! Welcome to PakVault</h1>
+          <p data-i18n="welcome_sub" class="text-xs text-teal-100/90 mt-1">Sign in to your User or Shopkeeper account, or create a free account.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+          <button type="button" onclick="openUserAuth('login')" class="py-3 px-3.5 rounded-2xl bg-teal-400 hover:bg-teal-300 text-[#071b19] font-black text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer">
+            <i data-lucide="log-in" class="w-4 h-4"></i><span data-i18n="btn_login">Login</span>
+          </button>
+          <button type="button" onclick="openUserAuth('signup')" class="py-3 px-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#1c1100] font-black text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer">
+            <i data-lucide="user-plus" class="w-4 h-4"></i><span data-i18n="btn_signup">Free Sign Up</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Role Card 1: Mobile User -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-[#dce7e3] shadow-sm space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#0f766e] text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <i data-lucide="smartphone" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="tag tag-green">Mobile User</span>
+            <h2 data-i18n="role_user_title" class="font-extrabold text-base text-[#0b2723] mt-0.5">Phone Owner &amp; Buyer</h2>
+          </div>
+        </div>
+        <p data-i18n="role_user_desc" class="text-xs text-[#48615a] leading-relaxed">Login or Free Sign Up to check any IMEI, self-register your mobile, transfer ownership, or lock a stolen phone.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openUserAuth('login')" class="btn btn-dark py-2.5 rounded-2xl text-xs" data-i18n="btn_user_login">User Login</button>
+          <button type="button" onclick="openUserAuth('signup')" class="btn btn-primary py-2.5 rounded-2xl text-xs" data-i18n="btn_signup">Free Sign Up</button>
+        </div>
+      </div>
+
+      <!-- Role Card 2: Shopkeeper -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-[#dce7e3] shadow-sm space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#0b2723] text-teal-300 flex items-center justify-center shrink-0 shadow-2xs">
+            <i data-lucide="store" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="tag tag-amber">Shopkeeper</span>
+            <h2 data-i18n="role_shop_title" class="font-extrabold text-base text-[#0b2723] mt-0.5">Partner Shop Portal</h2>
+          </div>
+        </div>
+        <p data-i18n="role_shop_desc" class="text-xs text-[#48615a] leading-relaxed">Login with your Shop ID to register customer mobiles, issue QR Deeds, check records &amp; recharge wallet.</p>
+        <button type="button" onclick="openShopAuth()" class="btn btn-gold w-full py-3 rounded-2xl text-xs shadow-2xs">
+          <i data-lucide="log-in" class="w-4 h-4"></i><span data-i18n="btn_shop_login">Shopkeeper Login</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: MOBILE USER LOGIN & FREE SIGN UP                          -->
+    <!-- =================================================================== -->
+    <section id="scr-user-auth" class="app-scr hidden space-y-4 fade-in">
+      <div class="rounded-3xl bg-[#0b2723] text-white p-5 space-y-1.5 shadow">
+        <div class="flex items-center justify-between">
+          <span class="tag tag-green">Mobile User</span>
+          <button type="button" onclick="goAppHome()" class="text-xs font-bold text-teal-300 cursor-pointer">&larr; Back</button>
+        </div>
+        <h2 data-i18n="user_auth_hdr" class="text-lg font-extrabold">User Login or Free Sign Up</h2>
+        <p data-i18n="user_auth_sub" class="text-xs text-teal-100/90">Create a free account to check IMEIs, register your mobile &amp; transfer ownership.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-[#dce7e3] shadow-sm space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#f2f6f5]">
+          <button type="button" id="uTabLogin" onclick="switchUserAuthTab('login')" class="py-2.5 rounded-xl bg-[#0b2723] text-white font-extrabold text-xs cursor-pointer" data-i18n="btn_login">Login</button>
+          <button type="button" id="uTabSignup" onclick="switchUserAuthTab('signup')" class="py-2.5 rounded-xl text-[#48615a] font-bold text-xs cursor-pointer" data-i18n="btn_signup">Free Sign Up</button>
+        </div>
+
+        <!-- User Login Form -->
+        <form id="uLoginForm" onsubmit="doUserLogin(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="field-label">Registered Mobile Number (User ID)</label>
+            <input id="uLogPhone" type="tel" inputmode="numeric" class="field mono" required placeholder="03XX-XXXXXXX" />
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input id="uLogPass" type="password" minlength="6" class="field" required placeholder="Enter password" />
+          </div>
+          <div id="uLogOtpBox" class="hidden space-y-1.5">
+            <div id="uLogOtpHint" class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] mono text-emerald-900"></div>
+            <input id="uLogOtp" type="text" inputmode="numeric" maxlength="6" class="field mono" placeholder="6-digit OTP" />
+          </div>
+          <button id="uLogBtn" type="submit" class="btn btn-dark w-full py-3.5 rounded-2xl text-sm shadow" data-i18n="btn_login">Login</button>
+        </form>
+
+        <!-- User Free Sign Up Form -->
+        <form id="uSignupForm" onsubmit="doUserSignup(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="field-label">Full Name <span class="text-red-600">*</span></label>
+            <input id="uSignName" class="field" required placeholder="e.g. Muhammad Usman" />
+          </div>
+          <div>
+            <label class="field-label">Mobile / WhatsApp Number (User ID) <span class="text-red-600">*</span></label>
+            <div class="flex gap-2">
+              <input id="uSignPhone" type="tel" inputmode="numeric" class="field mono flex-1" required placeholder="03XX-XXXXXXX" />
+              <button type="button" onclick="sendUserSignupOtp()" class="btn btn-dark px-3.5 text-xs shrink-0">Send OTP</button>
+            </div>
+            <div id="uSignOtpHint" class="hidden mt-1.5 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] mono text-emerald-900"></div>
+          </div>
+          <div>
+            <label class="field-label">6-Digit SMS OTP <span class="text-red-600">*</span></label>
+            <input id="uSignOtp" type="text" inputmode="numeric" maxlength="6" required class="field mono" placeholder="Enter 6-digit OTP" />
+          </div>
+          <div>
+            <label class="field-label">Create Password (Min 6 chars) <span class="text-red-600">*</span></label>
+            <input id="uSignPass" type="password" minlength="6" required class="field" placeholder="Create password" />
+          </div>
+          <button id="uSignBtn" type="submit" class="btn btn-primary w-full py-3.5 rounded-2xl text-sm shadow" data-i18n="btn_signup">Free Sign Up</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: SHOPKEEPER LOGIN                                          -->
+    <!-- =================================================================== -->
+    <section id="scr-shop-auth" class="app-scr hidden space-y-4 fade-in">
+      <div class="rounded-3xl bg-[#0b2723] text-white p-5 space-y-1.5 shadow">
+        <div class="flex items-center justify-between">
+          <span class="tag tag-amber">Partner Shop Portal</span>
+          <button type="button" onclick="goAppHome()" class="text-xs font-bold text-teal-300 cursor-pointer">&larr; Back</button>
+        </div>
+        <h2 data-i18n="btn_shop_login" class="text-lg font-extrabold">Shopkeeper Login</h2>
+        <p class="text-xs text-teal-100/90">Enter your authorized Shop User ID and Password.</p>
+      </div>
+
+      <form onsubmit="doShopLogin(event)" class="bg-white rounded-3xl p-5 border border-[#dce7e3] shadow-sm space-y-3.5 text-xs">
+        <div>
+          <label class="field-label">Shop User ID <span class="text-red-600">*</span></label>
+          <input id="sLogId" class="field mono" required placeholder="e.g. SHOP-204" />
+        </div>
+        <div>
+          <label class="field-label">Password <span class="text-red-600">*</span></label>
+          <input id="sLogPass" type="password" required class="field" placeholder="Enter password" />
+        </div>
+        <button id="sLogBtn" type="submit" class="btn btn-primary w-full py-3.5 rounded-2xl text-sm shadow" data-i18n="btn_shop_login">Shopkeeper Login</button>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 4: LOGGED-IN MOBILE USER DASHBOARD (EASYPAISA STYLE)         -->
+    <!-- =================================================================== -->
+    <section id="scr-user-dash" class="app-scr hidden space-y-4 fade-in">
+      <!-- EasyPaisa User Account Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-[#071b19] via-[#0d332d] to-[#0f766e] text-white p-5 shadow-xl border border-teal-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider text-teal-200/80 font-bold flex items-center gap-2">
+              <span>Protected Devices</span>
+              <button type="button" onclick="toggleMask()" class="px-2 py-0.5 rounded-full bg-white/15 text-[9.5px] font-bold text-white cursor-pointer">
+                <span id="uMaskLbl">Hide</span>
+              </button>
+            </div>
+            <div id="uDevCount" class="text-3xl font-extrabold mono mt-0.5">0 Mobiles</div>
+            <div id="uPhoneSub" class="text-[11px] mono text-teal-200/85 mt-0.5">ID: &mdash;</div>
+          </div>
+          <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-extrabold cursor-pointer">Logout</button>
+        </div>
+
+        <!-- 4 Quick Action Buttons -->
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-teal-500/25 text-center">
+          <button type="button" onclick="showUserSub('check')" class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 cursor-pointer">
+            <i data-lucide="search" class="w-4 h-4 text-teal-300"></i>
+            <span class="text-[10px] font-extrabold">Check IMEI</span>
+          </button>
+          <button type="button" onclick="showUserSub('reg')" class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 cursor-pointer">
+            <i data-lucide="shield-plus" class="w-4 h-4 text-amber-300"></i>
+            <span class="text-[10px] font-extrabold">Register</span>
+          </button>
+          <button type="button" onclick="showUserSub('devices')" class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 cursor-pointer">
+            <i data-lucide="repeat-2" class="w-4 h-4 text-emerald-300"></i>
+            <span class="text-[10px] font-extrabold">Transfer</span>
+          </button>
+          <button type="button" onclick="showUserSub('devices')" class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 cursor-pointer">
+            <i data-lucide="smartphone" class="w-4 h-4 text-sky-300"></i>
+            <span class="text-[10px] font-extrabold">My Devices</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- User Sub-View A: Free IMEI Check -->
+      <div id="u-sub-check" class="u-sub bg-white rounded-3xl p-4 border border-[#dce7e3] shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#0b2723]">Free IMEI Check</span>
+          <span class="text-[10px] mono font-bold text-teal-800 bg-[#f0fdfa] px-2 py-0.5 rounded-full">Dial *#06#</span>
+        </div>
+        <form onsubmit="checkImeiInApp(event)" class="space-y-2">
+          <div class="flex items-center rounded-2xl bg-[#f4f8f7] border border-[#d5e3df] px-2.5">
+            <input id="uImeiInput" type="text" inputmode="numeric" maxlength="25" placeholder="Enter 15-digit IMEI or Cert ID..." class="flex-1 h-11 bg-transparent mono text-xs outline-none min-w-0" required />
+            <button type="button" onclick="pasteTo('uImeiInput')" class="px-2 py-1 rounded-lg bg-white border border-[#dce7e3] text-[10px] font-bold shrink-0 cursor-pointer">Paste</button>
+            <button type="button" onclick="openScanner('uImeiInput')" class="ml-1 p-2 rounded-xl bg-[#0b2723] text-teal-300 shrink-0 cursor-pointer"><i data-lucide="scan-line" class="w-4 h-4"></i></button>
+          </div>
+          <button type="submit" class="btn btn-primary w-full py-3 rounded-2xl text-xs">Check IMEI Now</button>
+        </form>
+        <div id="uImeiResult"></div>
+      </div>
+
+      <!-- User Sub-View B: Self-Register Mobile (Box + *#06# Screenshot) -->
+      <div id="u-sub-reg" class="u-sub hidden bg-white rounded-3xl p-4 border border-[#dce7e3] shadow-sm space-y-3">
+        <div class="border-b border-[#edf2f0] pb-2.5">
+          <span class="tag tag-green">Box + *#06# Required</span>
+          <h3 class="font-extrabold text-sm text-[#0b2723] mt-1">Self-Register Your Mobile (Rs. 100)</h3>
+        </div>
+        <form onsubmit="submitUserSelfRegApp(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="field-label">1. *#06# Screenshot *</label>
+              <input id="srScreen" type="file" accept="image/*" required onchange="ocrSelfRegFile('screen', this)" class="field text-[10px] py-2" />
+            </div>
+            <div>
+              <label class="field-label">2. Mobile Box Photo *</label>
+              <input id="srBox" type="file" accept="image/*" required onchange="ocrSelfRegFile('box', this)" class="field text-[10px] py-2" />
+            </div>
+          </div>
+          <div id="srOcrMsg" class="hidden p-2.5 rounded-xl bg-[#f0fdfa] border border-teal-200 text-[11px] font-semibold"></div>
+          <div><label class="field-label">Brand &amp; Model *</label><input id="srModel" class="field" required placeholder="e.g. Samsung Galaxy A55" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">IMEI 1 (15 Digits) *</label><input id="srImei1" inputmode="numeric" maxlength="15" class="field mono" required /></div>
+            <div><label class="field-label">IMEI 2 (Optional)</label><input id="srImei2" inputmode="numeric" maxlength="15" class="field mono" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">Full Name *</label><input id="srName" class="field" required /></div>
+            <div><label class="field-label">CNIC Number *</label><input id="srCnic" inputmode="numeric" class="field mono" required placeholder="37405-XXXXXXX-X" /></div>
+          </div>
+          <div>
+            <label class="field-label">Mobile Number (OTP) *</label>
+            <div class="flex gap-2">
+              <input id="srPhone" type="tel" inputmode="numeric" class="field mono flex-1" required placeholder="03XX-XXXXXXX" />
+              <button type="button" onclick="sendSelfRegOtpApp()" class="btn btn-dark px-3 text-xs shrink-0">Send OTP</button>
+            </div>
+            <div id="srOtpHint" class="hidden mt-1 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] mono text-emerald-900"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">6-Digit OTP *</label><input id="srOtp" inputmode="numeric" maxlength="6" class="field mono" required /></div>
+            <div><label class="field-label">Rs. 100 Trx ID *</label><input id="srTrx" class="field mono" required placeholder="Payment Trx ID" /></div>
+          </div>
+          <button id="srSubBtn" type="submit" class="btn btn-primary w-full py-3.5 rounded-2xl text-sm">Verify &amp; Register Mobile</button>
+        </form>
+      </div>
+
+      <!-- User Sub-View C: My Registered Devices -->
+      <div id="u-sub-devices" class="u-sub space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-[#0b2723]">My Registered Devices</span>
+          <button type="button" onclick="loadUserDevicesApp()" class="text-[11px] font-bold text-teal-800 underline cursor-pointer">Refresh</button>
+        </div>
+        <div id="uDevicesList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 5: LOGGED-IN SHOPKEEPER DASHBOARD (EASYPAISA WALLET STYLE)   -->
+    <!-- =================================================================== -->
+    <section id="scr-shop-dash" class="app-scr hidden space-y-4 fade-in">
+      <!-- EasyPaisa Shop Wallet Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-[#071b19] via-[#0d332d] to-[#0f766e] text-white p-5 shadow-xl border border-teal-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider text-teal-200/80 font-bold flex items-center gap-2">
+              <span>Wholesale Wallet</span>
+              <button type="button" onclick="toggleMask()" class="px-2 py-0.5 rounded-full bg-white/15 text-[9.5px] font-bold text-white cursor-pointer">
+                <span id="sMaskLbl">Hide</span>
+              </button>
+            </div>
+            <div id="sWalletVal" class="text-3xl font-extrabold mono mt-0.5">Rs. 0</div>
+            <div id="sProfitSub" class="text-[11px] mono text-amber-300 font-bold mt-0.5">Net Profit: Rs. 0</div>
+          </div>
+          <button type="button" onclick="logoutShopApp()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-extrabold cursor-pointer">Logout</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-teal-500/25 text-center">
+          <button type="button" onclick="showShopSub('reg')" class="p-2 rounded-2xl bg-teal-400 text-[#071b19] flex flex-col items-center gap-1 cursor-pointer font-extrabold">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="text-[10px]">+ Register</span>
+          </button>
+          <button type="button" onclick="showShopSub('records')" class="p-2 rounded-2xl bg-white/15 text-white flex flex-col items-center gap-1 cursor-pointer font-extrabold">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span class="text-[10px]">Records</span>
+          </button>
+          <button type="button" onclick="showShopSub('wallet')" class="p-2 rounded-2xl bg-amber-400 text-[#1c1100] flex flex-col items-center gap-1 cursor-pointer font-extrabold">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span class="text-[10px]">Add Cash</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Sub-View A: Register Customer Mobile -->
+      <div id="s-sub-reg" class="s-sub bg-white rounded-3xl p-4 border border-[#dce7e3] shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-[#edf2f0] pb-2">
+          <div>
+            <h3 class="font-extrabold text-sm text-[#0b2723]">Register Customer Mobile</h3>
+            <p class="text-[11px] muted">Collect Rs. 100 cash &bull; Rs. 50 profit yours</p>
+          </div>
+          <span class="tag tag-green">+Rs. 50 Profit</span>
+        </div>
+        <form onsubmit="submitShopRegApp(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">Brand &amp; Model *</label><input id="shModel" class="field" required placeholder="e.g. Samsung A55" /></div>
+            <div><label class="field-label">IMEI 1 (15 Digits) *</label><input id="shImei1" inputmode="numeric" maxlength="15" class="field mono" required /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">IMEI 2 (Optional)</label><input id="shImei2" inputmode="numeric" maxlength="15" class="field mono" /></div>
+            <div><label class="field-label">Customer Name *</label><input id="shCustName" class="field" required /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">Customer CNIC *</label><input id="shCustCnic" inputmode="numeric" class="field mono" required placeholder="37405-XXXXXXX-X" /></div>
+            <div><label class="field-label">Customer WhatsApp *</label><input id="shCustPhone" type="tel" inputmode="numeric" class="field mono" required placeholder="03XX-XXXXXXX" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="field-label">Box / *#06# Photo *</label><input id="shImeiPhoto" type="file" accept="image/*" required onchange="ocrShopFile(this)" class="field text-[10px] py-2" /></div>
+            <div><label class="field-label">Receipt Photo *</label><input id="shInvPhoto" type="file" accept="image/*,.pdf" required class="field text-[10px] py-2" /></div>
+          </div>
+          <div id="shOcrMsg" class="hidden p-2 rounded-xl bg-[#f0fdfa] border border-teal-200 text-[11px] font-semibold"></div>
+          <button id="shRegBtn" type="submit" class="btn btn-primary w-full py-3.5 rounded-2xl text-sm">Issue Ownership Deed</button>
+        </form>
+      </div>
+
+      <!-- Shop Sub-View B: Shop Registered Devices -->
+      <div id="s-sub-records" class="s-sub hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-[#0b2723]">Shop Registered Mobiles</span>
+          <button type="button" onclick="loadShopDashApp()" class="text-[11px] font-bold text-teal-800 underline cursor-pointer">Refresh</button>
+        </div>
+        <div id="sDevicesList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Shop Sub-View C: Wallet Top-Up -->
+      <div id="s-sub-wallet" class="s-sub hidden bg-white rounded-3xl p-4 border border-[#dce7e3] shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-[#0b2723]">Add Cash / Recharge Wallet</h3>
+        <form onsubmit="submitShopTopupApp(event)" class="space-y-3 text-xs">
+          <div><label class="field-label">Payment Method</label><select id="sTopMeth" class="field"><option>EasyPaisa</option><option>JazzCash</option><option>Bank Transfer / Raast</option></select></div>
+          <div><label class="field-label">Amount (PKR)</label><input id="sTopAmt" type="number" min="500" step="100" value="2500" class="field mono" required /></div>
+          <div><label class="field-label">Transaction / Trx ID *</label><input id="sTopTrx" class="field mono" required placeholder="Enter Trx ID" /></div>
+          <button type="submit" class="btn btn-primary w-full py-3.5 rounded-2xl text-sm">Submit Recharge</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- EASYPAISA BOTTOM NAVIGATION BAR                                       -->
+  <!-- ===================================================================== -->
+  <nav class="mob-nav-bar fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#dce7e3] shadow-[0_-6px_20px_rgba(11,39,35,0.08)]">
+    <div id="bottomNavGuest" class="max-w-lg mx-auto flex items-center justify-around px-2 pt-1">
+      <button type="button" class="mob-nav-btn active" onclick="goAppHome()"><i data-lucide="home" class="w-4 h-4"></i><span>Home</span></button>
+      <button type="button" class="mob-nav-btn" onclick="openUserAuth('login')"><i data-lucide="smartphone" class="w-4 h-4"></i><span>User Login</span></button>
+      <button type="button" class="mob-nav-btn" onclick="openUserAuth('signup')"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Sign Up</span></button>
+      <button type="button" class="mob-nav-btn" onclick="openShopAuth()"><i data-lucide="store" class="w-4 h-4"></i><span>Shop Login</span></button>
+    </div>
+
+    <div id="bottomNavUser" class="hidden max-w-lg mx-auto flex items-center justify-around px-2 pt-1">
+      <button type="button" class="mob-nav-btn active" onclick="showUserSub('check')"><i data-lucide="search" class="w-4 h-4"></i><span>Check IMEI</span></button>
+      <button type="button" class="mob-nav-btn" onclick="showUserSub('reg')"><i data-lucide="shield-plus" class="w-4 h-4"></i><span>Register</span></button>
+      <button type="button" class="mob-nav-btn" onclick="showUserSub('devices')"><i data-lucide="smartphone" class="w-4 h-4"></i><span>My Devices</span></button>
+      <button type="button" class="mob-nav-btn" onclick="logoutUser()"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
+    </div>
+
+    <div id="bottomNavShop" class="hidden max-w-lg mx-auto flex items-center justify-around px-2 pt-1">
+      <button type="button" class="mob-nav-btn active" onclick="showShopSub('reg')"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>Register</span></button>
+      <button type="button" class="mob-nav-btn" onclick="showShopSub('records')"><i data-lucide="smartphone" class="w-4 h-4"></i><span>Records</span></button>
+      <button type="button" class="mob-nav-btn" onclick="showShopSub('wallet')"><i data-lucide="wallet" class="w-4 h-4"></i><span>Wallet</span></button>
+      <button type="button" class="mob-nav-btn" onclick="logoutShopApp()"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
+    </div>
+  </nav>
+
+  <!-- Camera Barcode/QR Scanner Modal -->
+  <div id="scanModal" class="modal-bg">
+    <div class="bg-white rounded-3xl border border-[#dce7e3] shadow-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#edf2f0] pb-2.5">
+        <span class="font-extrabold text-sm text-[#0b2723]">Scan IMEI Barcode or QR</span>
+        <button type="button" onclick="closeScanner()" class="p-1.5 rounded-xl bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="qrReaderBox" class="w-full rounded-2xl overflow-hidden bg-black min-h-[240px]"></div>
+      <button type="button" onclick="closeScanner()" class="btn btn-dark w-full py-2.5 text-xs">Close Camera</button>
+    </div>
+  </div>
+
+  <!-- Server API Connection Modal (For Live Link / Domain Setup) -->
+  <div id="serverModal" class="modal-bg">
+    <div class="bg-white rounded-3xl border border-[#dce7e3] shadow-2xl max-w-md w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-[#edf2f0] pb-2.5">
+        <span class="font-extrabold text-sm text-[#0b2723]">Backend Website Connection</span>
+        <button type="button" onclick="closeServerModal()" class="p-1.5 rounded-xl bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label class="field-label">WordPress Website / Live Link URL</label>
+        <input id="cfgPortalUrl" type="url" class="field mono" placeholder="https://your-site.localsite.io/" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="field-label">Live Link Username (If LocalWP)</label>
+          <input id="cfgLiveUser" class="field mono" placeholder="Optional" />
+        </div>
+        <div>
+          <label class="field-label">Live Link Password (If LocalWP)</label>
+          <input id="cfgLivePass" type="password" class="field mono" placeholder="Optional" />
+        </div>
+      </div>
+      <button type="button" onclick="saveServerConfig()" class="btn btn-primary w-full py-3 rounded-2xl text-xs">Save Connection</button>
     </div>
   </div>
 
   <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const maskPhone = (p) => String(p || '').length >= 10 ? `${p.slice(0, 4)}-***-${p.slice(-4)}` : '03**-***-****';
+
+    const state = {
+      portalUrl: localStorage.getItem('pv_gh_url') || '',
+      liveUser: localStorage.getItem('pv_gh_luser') || '',
+      livePass: localStorage.getItem('pv_gh_lpass') || '',
+      tokUser: localStorage.getItem('pv_gh_tok_user') || '',
+      tokShop: localStorage.getItem('pv_gh_tok_shop') || '',
+      hidePriv: localStorage.getItem('pv_gh_hide') === '1',
+      lang: localStorage.getItem('pv_gh_lang') || 'english',
+      userData: null,
+      shopData: null,
+      srScreenImeis: [],
+      srBoxImeis: [],
+      shImeis: [],
+      scanner: null,
+      scanTarget: ''
+    };
+
+    const I18N = {
+      english: {
+        welcome_title: 'Assalam-o-Alaikum! Welcome to PakVault',
+        welcome_sub: 'Sign in to your User or Shopkeeper account, or create a free account.',
+        btn_login: 'Login',
+        btn_signup: 'Free Sign Up',
+        role_user_title: 'Phone Owner & Buyer',
+        role_user_desc: 'Login or Free Sign Up to check any IMEI, self-register your mobile, transfer ownership, or lock a stolen phone.',
+        btn_user_login: 'User Login',
+        role_shop_title: 'Partner Shop Portal',
+        role_shop_desc: 'Login with your Shop ID to register customer mobiles, issue QR Deeds, check records & recharge wallet.',
+        btn_shop_login: 'Shopkeeper Login',
+        user_auth_hdr: 'User Login or Free Sign Up',
+        user_auth_sub: 'Create a free account to check IMEIs, register your mobile & transfer ownership.'
+      },
+      roman: {
+        welcome_title: 'Assalam-o-Alaikum! PakVault App Mein Khush Amdeed',
+        welcome_sub: 'Apne User ya Shopkeeper account se login karein ya naya free account banayein.',
+        btn_login: 'Login Karein',
+        btn_signup: 'Free Sign Up',
+        role_user_title: 'Mobile User (Owner & Buyer)',
+        role_user_desc: 'IMEI check karne, apna mobile self-register karne, ownership transfer ya chori ka alert lagane ke liye login karein.',
+        btn_user_login: 'User Login',
+        role_shop_title: 'Shopkeeper Portal',
+        role_shop_desc: 'Apni Shop ID se login kar ke customer mobiles register karein, QR Deed banayein aur wallet manage karein.',
+        btn_shop_login: 'Shopkeeper Login',
+        user_auth_hdr: 'User Login Ya Free Sign Up',
+        user_auth_sub: 'IMEI check, mobile registration aur ownership transfer ke liye free account banayein.'
+      },
+      urdu: {
+        welcome_title: 'السلام علیکم! پاک والٹ ایپ میں خوش آمدید',
+        welcome_sub: 'اپنے یوزر یا دکاندار اکاؤنٹ سے لاگ ان کریں یا نیا فری اکاؤنٹ بنائیں۔',
+        btn_login: 'لاگ ان کریں',
+        btn_signup: 'فری سائن اپ',
+        role_user_title: 'موبائل صارف (مالک / خریدار)',
+        role_user_desc: 'IMEI چیک کرنے، اپنا موبائل رجسٹر کرنے، ملکیت منتقل کرنے یا چوری کا الرٹ لگانے کے لیے لاگ ان کریں۔',
+        btn_user_login: 'یوزر لاگ ان',
+        role_shop_title: 'دکاندار پورٹل (Shop POS)',
+        role_shop_desc: 'اپنی شاپ آئی ڈی سے لاگ ان کر کے کسٹمر موبائلز رجسٹر کریں، QR سرٹیفکیٹ بنائیں اور والٹ چیک کریں۔',
+        btn_shop_login: 'دکاندار لاگ ان',
+        user_auth_hdr: 'یوزر لاگ ان یا فری سائن اپ',
+        user_auth_sub: 'IMEI چیک، موبائل رجسٹریشن اور اونرشپ ٹرانسفر کے لیے فری اکاؤنٹ بنائیں۔'
+      }
+    };
+
+    function setAppLang(lang) {
+      state.lang = I18N[lang] ? lang : 'english';
+      localStorage.setItem('pv_gh_lang', state.lang);
+      const dict = I18N[state.lang];
+      const isUrdu = state.lang === 'urdu';
+      document.querySelectorAll('.lang-btn').forEach((b) => {
+        const act = b.dataset.lang === state.lang;
+        b.className = act ? 'lang-btn px-2 py-1 rounded-lg bg-[#0b2723] text-white cursor-pointer' : 'lang-btn px-2 py-1 rounded-lg text-teal-200 cursor-pointer';
+      });
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) {
+          el.textContent = dict[k];
+          el.classList.toggle('pv-urdu', isUrdu);
+        }
+      });
+      document.getElementById('appMain')?.setAttribute('dir', isUrdu ? 'rtl' : 'ltr');
+    }
+
+    function toast(msg, err = false) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs font-extrabold shadow-xl border fade-in max-w-md w-full text-center ${err ? 'bg-red-950 text-red-100 border-red-700' : 'bg-[#0b2723] text-white border-teal-500'}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function getApiBase() {
+      const base = (state.portalUrl || '').replace(/\/+$/, '');
+      return base ? `${base}/wp-json/pakvault/v1/` : '';
+    }
+
+    async function api(path, { method = 'GET', body = null, role = null, isForm = false } = {}) {
+      const apiBase = getApiBase();
+      if (!apiBase) {
+        openServerModal();
+        throw new Error('Please enter your WordPress Website / Live Link URL first.');
+      }
+      const headers = {};
+      const tok = role === 'shop' ? state.tokShop : (role === 'user' ? state.tokUser : (state.tokUser || state.tokShop));
+      if (tok) headers['X-PV-Token'] = tok;
+      if (state.liveUser && state.livePass) {
+        headers['Authorization'] = 'Basic ' + btoa(`${state.liveUser}:${state.livePass}`);
+      }
+      if (body && !isForm) headers['Content-Type'] = 'application/json';
+
+      const res = await fetch(apiBase + path, {
+        method,
+        headers,
+        body: body ? (isForm ? body : JSON.stringify(body)) : undefined
+      });
+      if (res.status === 401 && res.headers.get('www-authenticate')) {
+        openServerModal();
+        throw new Error('LocalWP Live Link requires Username & Password — enter them in Settings.');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || 'Request failed');
+      }
+      return data;
+    }
+
+    function showScr(id) {
+      document.querySelectorAll('.app-scr').forEach((s) => s.classList.add('hidden'));
+      document.getElementById(id)?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function setBottomNav(mode) {
+      document.getElementById('bottomNavGuest')?.classList.toggle('hidden', mode !== 'guest');
+      document.getElementById('bottomNavUser')?.classList.toggle('hidden', mode !== 'user');
+      document.getElementById('bottomNavShop')?.classList.toggle('hidden', mode !== 'shop');
+    }
+
+    function goAppHome() {
+      if (state.tokUser) {
+        showScr('scr-user-dash');
+        setBottomNav('user');
+        loadUserDevicesApp();
+        return;
+      }
+      if (state.tokShop) {
+        showScr('scr-shop-dash');
+        setBottomNav('shop');
+        loadShopDashApp();
+        return;
+      }
+      document.getElementById('hdrAvatar').textContent = 'PV';
+      document.getElementById('hdrTitle').textContent = 'PakVault';
+      document.getElementById('hdrBadge').textContent = 'App';
+      document.getElementById('hdrSub').textContent = 'Digital Device Vault';
+      showScr('scr-guest-home');
+      setBottomNav('guest');
+    }
+
+    function openUserAuth(tab = 'login') {
+      switchUserAuthTab(tab);
+      showScr('scr-user-auth');
+    }
+
+    function switchUserAuthTab(tab) {
+      const isLog = tab === 'login';
+      document.getElementById('uLoginForm')?.classList.toggle('hidden', !isLog);
+      document.getElementById('uSignupForm')?.classList.toggle('hidden', isLog);
+      document.getElementById('uTabLogin').className = isLog ? 'py-2.5 rounded-xl bg-[#0b2723] text-white font-extrabold text-xs cursor-pointer' : 'py-2.5 rounded-xl text-[#48615a] font-bold text-xs cursor-pointer';
+      document.getElementById('uTabSignup').className = !isLog ? 'py-2.5 rounded-xl bg-[#0b2723] text-white font-extrabold text-xs cursor-pointer' : 'py-2.5 rounded-xl text-[#48615a] font-bold text-xs cursor-pointer';
+    }
+
+    function openShopAuth() {
+      showScr('scr-shop-auth');
+    }
+
+    async function sendUserSignupOtp() {
+      const phone = document.getElementById('uSignPhone').value.trim();
+      if (!phone) return toast('Enter mobile number first.', true);
+      try {
+        const res = await api('auth/owner-signup-otp', { method: 'POST', body: { phone } });
+        const hint = document.getElementById('uSignOtpHint');
+        hint.classList.remove('hidden');
+        hint.textContent = res.demoOtp ? `OTP (${res.maskedPhone}): ${res.demoOtp}` : `6-digit SMS OTP sent to ${res.maskedPhone}.`;
+        if (res.demoOtp) document.getElementById('uSignOtp').value = res.demoOtp;
+        toast('OTP sent!');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function doUserSignup(e) {
+      e.preventDefault();
+      const btn = document.getElementById('uSignBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('auth/owner-signup', {
+          method: 'POST',
+          body: {
+            fullName: document.getElementById('uSignName').value.trim(),
+            phone: document.getElementById('uSignPhone').value.trim(),
+            otp: document.getElementById('uSignOtp').value.trim(),
+            password: document.getElementById('uSignPass').value.trim(),
+            enable2fa: false
+          }
+        });
+        state.tokUser = res.token;
+        localStorage.setItem('pv_gh_tok_user', res.token);
+        toast(`Welcome ${res.fullName}!`);
+        goAppHome();
+      } catch (e) { toast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function doUserLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('uLogBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('auth/owner-login', {
+          method: 'POST',
+          body: {
+            phone: document.getElementById('uLogPhone').value.trim(),
+            password: document.getElementById('uLogPass').value.trim(),
+            otp: document.getElementById('uLogOtp').value.trim()
+          }
+        });
+        if (res.requiresOtp) {
+          document.getElementById('uLogOtpBox').classList.remove('hidden');
+          document.getElementById('uLogOtpHint').textContent = res.demoOtp ? `OTP: ${res.demoOtp}` : res.message;
+          if (res.demoOtp) document.getElementById('uLogOtp').value = res.demoOtp;
+          toast(res.message);
+          return;
+        }
+        state.tokUser = res.token;
+        localStorage.setItem('pv_gh_tok_user', res.token);
+        toast('Logged in!');
+        goAppHome();
+      } catch (e) { toast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function logoutUser() {
+      await api('auth/logout', { method: 'POST', role: 'user' }).catch(() => {});
+      state.tokUser = '';
+      state.userData = null;
+      localStorage.removeItem('pv_gh_tok_user');
+      goAppHome();
+      toast('Logged out.');
+    }
+
+    function toggleMask() {
+      state.hidePriv = !state.hidePriv;
+      localStorage.setItem('pv_gh_hide', state.hidePriv ? '1' : '0');
+      if (state.userData) renderUserDash();
+      if (state.shopData) renderShopDash();
+    }
+
+    function showUserSub(sub) {
+      document.querySelectorAll('.u-sub').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`u-sub-${sub}`)?.classList.remove('hidden');
+      if (sub === 'devices') loadUserDevicesApp();
+    }
+
+    async function loadUserDevicesApp() {
+      try {
+        const data = await api('owner/devices', { role: 'user' });
+        state.userData = data;
+        renderUserDash();
+      } catch (e) {
+        state.tokUser = '';
+        localStorage.removeItem('pv_gh_tok_user');
+        goAppHome();
+      }
+    }
+
+    function renderUserDash() {
+      const d = state.userData;
+      if (!d) return;
+      const devs = d.devices || [];
+      const init = String(d.ownerName || 'U').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+      document.getElementById('hdrAvatar').textContent = init || 'U';
+      document.getElementById('hdrTitle').textContent = d.ownerName || 'Member';
+      document.getElementById('hdrBadge').textContent = 'User';
+      document.getElementById('hdrSub').textContent = state.hidePriv ? maskPhone(d.phone) : d.phone;
+      document.getElementById('uDevCount').textContent = state.hidePriv ? '•• Mobiles' : `${devs.length} Mobile${devs.length === 1 ? '' : 's'}`;
+      document.getElementById('uPhoneSub').textContent = `User ID: ${state.hidePriv ? maskPhone(d.phone) : d.phone}`;
+      document.getElementById('uMaskLbl').textContent = state.hidePriv ? 'Show' : 'Hide';
+
+      const listEl = document.getElementById('uDevicesList');
+      listEl.innerHTML = devs.map((dv) => {
+        const isAct = dv.status === 'Active';
+        return `<div class="bg-white rounded-2xl p-4 border border-[#dce7e3] shadow-2xs space-y-2.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-[#0b2723]">${esc(dv.model)}</div>
+              <div class="mono text-[11px] text-[#52645f] mt-0.5">${esc(dv.imei)} &bull; <b class="text-teal-800">${esc(dv.certId)}</b></div>
+            </div>
+            <span class="tag ${isAct ? 'tag-green' : 'tag-red'}">${esc(dv.status)}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-[#edf2f0]">
+            <button type="button" onclick="flagDeviceQuick('${esc(dv.imei)}','${isAct ? 'Stolen' : 'Active'}')" class="btn ${isAct ? 'bg-red-600 text-white' : 'btn-primary'} py-1.5 px-3 text-[11px]">${isAct ? 'Mark Stolen' : 'Recover Active'}</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="bg-white rounded-2xl p-5 text-center text-xs text-[#718681]">No registered devices yet. Tap Register to add your mobile.</div>';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function checkImeiInApp(e) {
+      e.preventDefault();
+      const q = document.getElementById('uImeiInput').value.trim();
+      const out = document.getElementById('uImeiResult');
+      if (!q) return;
+      out.innerHTML = '<div class="p-3 text-xs text-[#52645f]">Checking IMEI...</div>';
+      try {
+        const res = await api('public/verify?q=' + encodeURIComponent(q), { role: 'user' });
+        if (!res.found) {
+          out.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-300 text-xs space-y-1">
+            <span class="tag tag-slate">NOT REGISTERED</span>
+            <div class="font-extrabold text-sm text-[#0b2723] mt-1">IMEI ${esc(q)} is not registered on PakVault yet.</div>
+          </div>`;
+          return;
+        }
+        const dev = res.device || res.corporateAsset;
+        const isRed = dev.status === 'Stolen' || dev.status === 'Lost' || dev.status === 'STOLEN' || dev.status === 'LOST';
+        out.innerHTML = `<div class="p-4 rounded-2xl border-2 ${isRed ? 'bg-red-50 border-red-400' : 'bg-emerald-50 border-emerald-400'} text-xs space-y-1.5">
+          <span class="tag ${isRed ? 'tag-red' : 'tag-green'}">${esc(dev.status)}</span>
+          <div class="font-extrabold text-sm text-[#0b2723]">${esc(dev.model)}</div>
+          <div class="mono text-[11px]">IMEI: <b>${esc(dev.imei)}</b></div>
+          ${dev.certId ? `<div class="mono text-[11px]">Cert ID: <b>${esc(dev.certId)}</b></div>` : ''}
+          ${dev.ownerMasked ? `<div class="mono text-[11px]">Owner CNIC: <b>${esc(dev.ownerMasked)}</b></div>` : ''}
+        </div>`;
+      } catch (err) {
+        out.innerHTML = `<div class="p-3 rounded-xl bg-red-50 text-red-800 text-xs font-bold">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function extractImeisFromFile(file) {
+      if (!file || typeof Tesseract === 'undefined') return [];
+      const res = await Tesseract.recognize(file, 'eng');
+      const matches = (res.data.text || '').match(/\d{15}/g) || [];
+      return [...new Set(matches)];
+    }
+
+    async function ocrSelfRegFile(kind, inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const msg = document.getElementById('srOcrMsg');
+      msg.classList.remove('hidden');
+      msg.textContent = 'Reading IMEI from photo...';
+      try {
+        const list = await extractImeisFromFile(f);
+        if (kind === 'screen') state.srScreenImeis = list;
+        else state.srBoxImeis = list;
+        if (list[0] && !document.getElementById('srImei1').value) document.getElementById('srImei1').value = list[0];
+        if (list[1] && !document.getElementById('srImei2').value) document.getElementById('srImei2').value = list[1];
+        msg.textContent = list.length ? `Detected IMEI: ${list.join(', ')}` : 'Photo attached (enter 15-digit IMEI below).';
+      } catch (e) {
+        msg.textContent = 'Photo attached.';
+      }
+    }
+
+    async function sendSelfRegOtpApp() {
+      const phone = document.getElementById('srPhone').value.trim();
+      if (!phone) return toast('Enter mobile number first.', true);
+      try {
+        const res = await api('public/self-reg-otp', { method: 'POST', role: 'user', body: { phone } });
+        const hint = document.getElementById('srOtpHint');
+        hint.classList.remove('hidden');
+        hint.textContent = res.demoOtp ? `OTP: ${res.demoOtp}` : `OTP sent to ${res.maskedPhone}`;
+        if (res.demoOtp) document.getElementById('srOtp').value = res.demoOtp;
+        toast('OTP sent!');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function submitUserSelfRegApp(e) {
+      e.preventDefault();
+      const btn = document.getElementById('srSubBtn');
+      btn.disabled = true;
+      try {
+        const imei1 = document.getElementById('srImei1').value.trim();
+        const imei2 = document.getElementById('srImei2').value.trim();
+        const fd = new FormData();
+        fd.append('has_both_proofs', 'yes');
+        fd.append('category', 'Smartphone');
+        fd.append('model', document.getElementById('srModel').value.trim());
+        fd.append('imei', imei1);
+        fd.append('imei2', imei2);
+        fd.append('ocr_verified_imei', state.srScreenImeis[0] || imei1);
+        fd.append('ocr_verified_imei2', state.srScreenImeis[1] || imei2);
+        fd.append('ocr_detected_count', String(state.srScreenImeis.length || (imei2 ? 2 : 1)));
+        fd.append('box_verified_imei', state.srBoxImeis[0] || imei1);
+        fd.append('box_verified_imei2', state.srBoxImeis[1] || imei2);
+        fd.append('box_detected_count', String(state.srBoxImeis.length || (imei2 ? 2 : 1)));
+        fd.append('ownerName', document.getElementById('srName').value.trim());
+        fd.append('ownerCnic', document.getElementById('srCnic').value.trim());
+        fd.append('ownerPhone', document.getElementById('srPhone').value.trim());
+        fd.append('otp', document.getElementById('srOtp').value.trim());
+        fd.append('payMethod', 'EasyPaisa');
+        fd.append('trxId', document.getElementById('srTrx').value.trim());
+        fd.append('imei_photo', document.getElementById('srScreen').files[0]);
+        fd.append('box_photo', document.getElementById('srBox').files[0]);
+
+        const res = await api('public/self-register-device', { method: 'POST', role: 'user', body: fd, isForm: true });
+        e.target.reset();
+        toast(`Registered! Certificate ID: ${res.certId}`);
+        showUserSub('devices');
+      } catch (err) { toast(err.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function flagDeviceQuick(imei, nextStatus) {
+      if (nextStatus === 'Active') {
+        try {
+          await api('owner/flag-device', { method: 'POST', role: 'user', body: { imei, status: 'Active' } });
+          toast('Device recovered to Active!');
+          loadUserDevicesApp();
+        } catch (e) { toast(e.message, true); }
+        return;
+      }
+      try {
+        const otpRes = await api('owner/request-flag-otp', { method: 'POST', role: 'user', body: { imei } });
+        const otp = prompt(otpRes.demoOtp ? `Enter OTP (${otpRes.demoOtp}) to confirm Stolen Alert:` : 'Enter 6-digit SMS OTP to confirm Stolen Alert:', otpRes.demoOtp || '');
+        if (!otp) return;
+        await api('owner/flag-device', { method: 'POST', role: 'user', body: { imei, status: 'Stolen', otp } });
+        toast('STOLEN RED ALERT ACTIVATED!');
+        loadUserDevicesApp();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // Shopkeeper Login & Dashboard
+    async function doShopLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('sLogBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('auth/shop-login', {
+          method: 'POST',
+          body: {
+            shopId: document.getElementById('sLogId').value.trim(),
+            password: document.getElementById('sLogPass').value.trim()
+          }
+        });
+        state.tokShop = res.token;
+        localStorage.setItem('pv_gh_tok_shop', res.token);
+        toast(`Welcome, ${res.name}!`);
+        goAppHome();
+      } catch (err) { toast(err.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function logoutShopApp() {
+      await api('auth/logout', { method: 'POST', role: 'shop' }).catch(() => {});
+      state.tokShop = '';
+      state.shopData = null;
+      localStorage.removeItem('pv_gh_tok_shop');
+      goAppHome();
+      toast('Logged out.');
+    }
+
+    function showShopSub(sub) {
+      document.querySelectorAll('.s-sub').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`s-sub-${sub}`)?.classList.remove('hidden');
+      if (sub === 'records') loadShopDashApp();
+    }
+
+    async function loadShopDashApp() {
+      try {
+        const data = await api('shop/dashboard', { role: 'shop' });
+        state.shopData = data;
+        renderShopDash();
+      } catch (e) {
+        state.tokShop = '';
+        localStorage.removeItem('pv_gh_tok_shop');
+        goAppHome();
+      }
+    }
+
+    function renderShopDash() {
+      const d = state.shopData;
+      if (!d || !d.shop) return;
+      const s = d.shop;
+      const devs = d.devices || [];
+      document.getElementById('hdrAvatar').textContent = String(s.name || 'S').slice(0, 2).toUpperCase();
+      document.getElementById('hdrTitle').textContent = s.name;
+      document.getElementById('hdrBadge').textContent = 'Shop';
+      document.getElementById('hdrSub').textContent = s.id;
+      document.getElementById('sWalletVal').textContent = state.hidePriv ? 'Rs. •••••' : `Rs. ${Number(s.wallet).toLocaleString('en-PK')}`;
+      document.getElementById('sProfitSub').textContent = state.hidePriv ? 'Net Profit: Rs. •••' : `Net Profit: Rs. ${(devs.length * 50).toLocaleString('en-PK')} (${devs.length} Mobiles)`;
+      document.getElementById('sMaskLbl').textContent = state.hidePriv ? 'Show' : 'Hide';
+
+      document.getElementById('sDevicesList').innerHTML = devs.map((dv) => `<div class="bg-white rounded-2xl p-4 border border-[#dce7e3] shadow-2xs text-xs space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="mono font-extrabold text-teal-800">${esc(dv.certId)}</span>
+          <span class="tag tag-green">${esc(dv.status)}</span>
+        </div>
+        <div class="font-extrabold text-sm text-[#0b2723]">${esc(dv.model)}</div>
+        <div class="mono text-[11px] text-[#52645f]">IMEI: ${esc(dv.imei)} &bull; ${esc(dv.ownerName)}</div>
+      </div>`).join('') || '<div class="bg-white rounded-2xl p-5 text-center text-xs text-[#718681]">No devices registered yet.</div>';
+    }
+
+    async function ocrShopFile(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const msg = document.getElementById('shOcrMsg');
+      msg.classList.remove('hidden');
+      msg.textContent = 'Reading IMEI from photo...';
+      try {
+        const list = await extractImeisFromFile(f);
+        state.shImeis = list;
+        if (list[0] && !document.getElementById('shImei1').value) document.getElementById('shImei1').value = list[0];
+        if (list[1] && !document.getElementById('shImei2').value) document.getElementById('shImei2').value = list[1];
+        msg.textContent = list.length ? `Detected IMEI: ${list.join(', ')}` : 'Photo attached.';
+      } catch (e) { msg.textContent = 'Photo attached.'; }
+    }
+
+    async function submitShopRegApp(e) {
+      e.preventDefault();
+      const btn = document.getElementById('shRegBtn');
+      btn.disabled = true;
+      try {
+        const imei1 = document.getElementById('shImei1').value.trim();
+        const imei2 = document.getElementById('shImei2').value.trim();
+        const fd = new FormData();
+        fd.append('category', 'Smartphone');
+        fd.append('model', document.getElementById('shModel').value.trim());
+        fd.append('imei', imei1);
+        fd.append('imei2', imei2);
+        fd.append('ocr_verified_imei', state.shImeis[0] || imei1);
+        fd.append('ocr_verified_imei2', state.shImeis[1] || imei2);
+        fd.append('ocr_detected_count', String(state.shImeis.length || (imei2 ? 2 : 1)));
+        fd.append('ownerName', document.getElementById('shCustName').value.trim());
+        fd.append('ownerCnic', document.getElementById('shCustCnic').value.trim());
+        fd.append('ownerPhone', document.getElementById('shCustPhone').value.trim());
+        fd.append('imei_photo', document.getElementById('shImeiPhoto').files[0]);
+        fd.append('invoice_photo', document.getElementById('shInvPhoto').files[0]);
+
+        const res = await api('shop/register-device', { method: 'POST', role: 'shop', body: fd, isForm: true });
+        e.target.reset();
+        toast(`Deed Issued: ${res.certId} (+Rs. 50 Profit)`);
+        loadShopDashApp();
+        showShopSub('records');
+      } catch (err) { toast(err.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function submitShopTopupApp(e) {
+      e.preventDefault();
+      try {
+        const res = await api('shop/request-topup', {
+          method: 'POST',
+          role: 'shop',
+          body: {
+            method: document.getElementById('sTopMeth').value,
+            amount: Number(document.getElementById('sTopAmt').value),
+            trxId: document.getElementById('sTopTrx').value.trim()
+          }
+        });
+        e.target.reset();
+        toast(`Recharge submitted (${res.payCode})`);
+        loadShopDashApp();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function pasteTo(id) {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt) document.getElementById(id).value = txt.trim();
+      } catch (e) { toast('Long-press input box and tap Paste.'); }
+    }
+
+    function openScanner(targetId) {
+      state.scanTarget = targetId;
+      document.getElementById('scanModal').classList.add('open');
+      if (typeof Html5Qrcode === 'undefined') return;
+      state.scanner = new Html5Qrcode('qrReaderBox');
+      state.scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (decoded) => {
+        const inp = document.getElementById(state.scanTarget);
+        if (inp) inp.value = decoded.trim();
+        closeScanner();
+        toast('Scanned!');
+      }).catch(() => {});
+    }
+
+    function closeScanner() {
+      document.getElementById('scanModal').classList.remove('open');
+      if (state.scanner) {
+        state.scanner.stop().catch(() => {});
+        state.scanner = null;
+      }
+    }
+
+    function openServerModal() {
+      document.getElementById('cfgPortalUrl').value = state.portalUrl;
+      document.getElementById('cfgLiveUser').value = state.liveUser;
+      document.getElementById('cfgLivePass').value = state.livePass;
+      document.getElementById('serverModal').classList.add('open');
+    }
+
+    function closeServerModal() {
+      document.getElementById('serverModal').classList.remove('open');
+    }
+
+    function saveServerConfig() {
+      state.portalUrl = document.getElementById('cfgPortalUrl').value.trim();
+      state.liveUser = document.getElementById('cfgLiveUser').value.trim();
+      state.livePass = document.getElementById('cfgLivePass').value.trim();
+      localStorage.setItem('pv_gh_url', state.portalUrl);
+      localStorage.setItem('pv_gh_luser', state.liveUser);
+      localStorage.setItem('pv_gh_lpass', state.livePass);
+      closeServerModal();
+      toast('Server connection saved!');
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    function buildAppLaunchUrl(rawUrl) {
-      const clean = String(rawUrl || '').trim();
-      if (!clean || clean.includes('YOUR-LIVE-LINK')) return '';
-      try {
-        const u = new URL(clean);
-        u.searchParams.set('pv_app', '1');
-        return u.toString();
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function saveAndLaunch() {
-      const val = document.getElementById('portalUrlInput').value.trim();
-      const target = buildAppLaunchUrl(val);
-      if (!target) {
-        alert('Please enter a valid https:// URL first.');
-        return;
-      }
-      localStorage.setItem('pv_github_portal_url', val);
-      window.location.replace(target);
-    }
-
-    (async function initLauncher() {
-      let configuredUrl = '';
+    (async function bootApp() {
       try {
         const res = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           const cfg = await res.json();
-          if (cfg && cfg.portalUrl) configuredUrl = String(cfg.portalUrl).trim();
+          if (cfg.portalUrl && !cfg.portalUrl.includes('YOUR-LIVE-LINK')) {
+            state.portalUrl = cfg.portalUrl.trim();
+            localStorage.setItem('pv_gh_url', state.portalUrl);
+          }
+          if (cfg.liveUser) state.liveUser = cfg.liveUser.trim();
+          if (cfg.livePass) state.livePass = cfg.livePass.trim();
         }
       } catch (e) {}
-
-      const savedUrl = localStorage.getItem('pv_github_portal_url') || '';
-      const target = buildAppLaunchUrl(configuredUrl) || buildAppLaunchUrl(savedUrl);
-
-      if (target) {
-        window.location.replace(target);
-      } else {
-        document.getElementById('loader').style.display = 'none';
-        document.getElementById('statusMsg').textContent = 'Set your WordPress Live Link or Live Domain URL in config.json (or enter below once):';
-        document.getElementById('setupBox').style.display = 'block';
-        if (savedUrl) document.getElementById('portalUrlInput').value = savedUrl;
-      }
+      setAppLang(state.lang);
+      goAppHome();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     })();
   </script>
 </body>

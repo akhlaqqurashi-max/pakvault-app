@@ -1,13 +1,13 @@
 {
   "name": "PakVault — Device Registry & Shop POS",
   "short_name": "PakVault",
-  "description": "Digital Mobile Ownership Registry, Anti-Theft IMEI Verification, Owner Portal, FMCG Fleet GPS Tracking, and Shop Pro POS with Barcode Scanner.",
+  "description": "Official PakVault Mobile App — Login or Free Sign Up for Mobile Users & Partner Shopkeepers.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b2723",
-  "theme_color": "#0b2723",
+  "background_color": "#071b19",
+  "theme_color": "#071b19",
   "categories": ["business", "utilities", "finance", "security"],
   "icons": [
     {
