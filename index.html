@@ -681,13 +681,13 @@
       }
       const headers = {};
       const tok = role === 'shop' ? state.tokShop : (role === 'user' ? state.tokUser : (state.tokUser || state.tokShop));
-      if (tok) headers['X-PV-Token'] = tok;
+      if (tok) { headers['X-PV-Token'] = tok; headers['Authorization'] = 'Bearer ' + tok; }
       if (state.liveUser && state.livePass) {
         headers['Authorization'] = 'Basic ' + btoa(`${state.liveUser}:${state.livePass}`);
       }
       if (body && !isForm) headers['Content-Type'] = 'application/json';
 
-      const res = await fetch(apiBase + path, {
+      let reqUrl = apiBase + path; if (tok) { reqUrl += (reqUrl.includes('?') ? '&' : '?') + 'pv_token=' + encodeURIComponent(tok) + '&token=' + encodeURIComponent(tok); } const res = await fetch(reqUrl, {
         method,
         headers,
         body: body ? (isForm ? body : JSON.stringify(body)) : undefined
