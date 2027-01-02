@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2723" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PakVault" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>PakVault — Device Registry &amp; Shop POS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #071b19 0%, #0b2723 55%, #0f766e 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      max-width: 400px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    img {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      margin: 0 auto 16px;
+      display: block;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    p { font-size: 13px; color: #b4cfc9; margin-top: 8px; line-height: 1.55; }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #2dd4bf;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 22px auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .setup-box {
+      display: none;
+      margin-top: 18px;
+      text-align: left;
+      background: rgba(7, 27, 25, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .setup-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .setup-box input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid #1f5c52;
+      background: #fff;
+      color: #0b2723;
+      font-size: 13px;
+      font-family: monospace;
+      margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #fbbf24;
+      color: #1c1100;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="./icon-192.png" alt="PakVault" />
+    <h1>PakVault</h1>
+    <p id="statusMsg">Launching PakVault Digital Device Vault...</p>
+    <div id="loader" class="spinner"></div>
+
+    <div id="setupBox" class="setup-box">
+      <label for="portalUrlInput">Enter Active Website / Live Link URL</label>
+      <input id="portalUrlInput" type="url" placeholder="https://your-site.localsite.io/" />
+      <button type="button" class="btn" onclick="saveAndLaunch()">Open PakVault App &rarr;</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function buildAppLaunchUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean || clean.includes('YOUR-LIVE-LINK')) return '';
+      try {
+        const u = new URL(clean);
+        u.searchParams.set('pv_app', '1');
+        return u.toString();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveAndLaunch() {
+      const val = document.getElementById('portalUrlInput').value.trim();
+      const target = buildAppLaunchUrl(val);
+      if (!target) {
+        alert('Please enter a valid https:// URL first.');
+        return;
+      }
+      localStorage.setItem('pv_github_portal_url', val);
+      window.location.replace(target);
+    }
+
+    (async function initLauncher() {
+      let configuredUrl = '';
+      try {
+        const res = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg && cfg.portalUrl) configuredUrl = String(cfg.portalUrl).trim();
+        }
+      } catch (e) {}
+
+      const savedUrl = localStorage.getItem('pv_github_portal_url') || '';
+      const target = buildAppLaunchUrl(configuredUrl) || buildAppLaunchUrl(savedUrl);
+
+      if (target) {
+        window.location.replace(target);
+      } else {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('statusMsg').textContent = 'Set your WordPress Live Link or Live Domain URL in config.json (or enter below once):';
+        document.getElementById('setupBox').style.display = 'block';
+        if (savedUrl) document.getElementById('portalUrlInput').value = savedUrl;
+      }
+    })();
+  </script>
+</body>
+</html>
