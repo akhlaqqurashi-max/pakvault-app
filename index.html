@@ -556,21 +556,28 @@
         <span class="font-extrabold text-sm text-[#0b2723]">Backend Website Connection</span>
         <button type="button" onclick="closeServerModal()" class="p-1.5 rounded-xl bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 leading-relaxed">
+        <b>Tip:</b> If using LocalWP Live Link, copy the current active <code>https://...localsite.io/</code> link from LocalWP (and disable Live Link password or use a public tunnel like Cloudflare/ngrok if CORS blocks login).
+      </div>
       <div>
         <label class="field-label">WordPress Website / Live Link URL</label>
         <input id="cfgPortalUrl" type="url" class="field mono" placeholder="https://your-site.localsite.io/" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="field-label">Live Link Username (If LocalWP)</label>
+          <label class="field-label">Live Link Username (Optional)</label>
           <input id="cfgLiveUser" class="field mono" placeholder="Optional" />
         </div>
         <div>
-          <label class="field-label">Live Link Password (If LocalWP)</label>
+          <label class="field-label">Live Link Password (Optional)</label>
           <input id="cfgLivePass" type="password" class="field mono" placeholder="Optional" />
         </div>
       </div>
-      <button type="button" onclick="saveServerConfig()" class="btn btn-primary w-full py-3 rounded-2xl text-xs">Save Connection</button>
+      <div id="serverTestStatus" class="hidden p-2.5 rounded-xl text-[11px] font-bold border"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="testServerConfig()" class="btn btn-outline py-3 rounded-2xl text-xs">Test Connection</button>
+        <button type="button" onclick="saveServerConfig()" class="btn btn-primary py-3 rounded-2xl text-xs">Save Connection</button>
+      </div>
     </div>
   </div>
 
@@ -668,39 +675,78 @@
       setTimeout(() => el.remove(), 4000);
     }
 
-    function getApiBase() {
-      const base = (state.portalUrl || '').replace(/\/+$/, '');
-      return base ? `${base}/wp-json/pakvault/v1/` : '';
+    function normalizePortalUrl(raw) {
+      let u = String(raw || '').trim();
+      if (!u || u.includes('YOUR-LIVE-LINK')) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try {
+        const parsed = new URL(u);
+        if (parsed.protocol === 'http:' && (parsed.hostname.endsWith('.localsite.io') || parsed.hostname.includes('ngrok') || parsed.hostname.endsWith('.trycloudflare.com'))) {
+          parsed.protocol = 'https:';
+        }
+        return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getApiBases() {
+      const base = normalizePortalUrl(state.portalUrl);
+      if (!base) return [];
+      return [`${base}/wp-json/pakvault/v1/`, `${base}/?rest_route=/pakvault/v1/`];
     }
 
     async function api(path, { method = 'GET', body = null, role = null, isForm = false } = {}) {
-      const apiBase = getApiBase();
-      if (!apiBase) {
+      const bases = getApiBases();
+      if (!bases.length) {
         openServerModal();
-        throw new Error('Please enter your WordPress Website / Live Link URL first.');
+        throw new Error('Please set your active WordPress Website / Live Link URL in Settings (⚙️).');
       }
       const headers = {};
       const tok = role === 'shop' ? state.tokShop : (role === 'user' ? state.tokUser : (state.tokUser || state.tokShop));
-      if (tok) { headers['X-PV-Token'] = tok; headers['Authorization'] = 'Bearer ' + tok; }
-      if (state.liveUser && state.livePass) {
+      const hasBasic = !!(state.liveUser && state.livePass);
+      if (hasBasic) {
         headers['Authorization'] = 'Basic ' + btoa(`${state.liveUser}:${state.livePass}`);
+      } else if (tok) {
+        headers['X-PV-Token'] = tok;
       }
-      if (body && !isForm) headers['Content-Type'] = 'application/json';
+      // Use CORS preflight-free text/plain JSON when no custom Authorization header is needed
+      if (body && !isForm) {
+        headers['Content-Type'] = hasBasic ? 'application/json' : 'text/plain;charset=UTF-8';
+      }
 
-      let reqUrl = apiBase + path; if (tok) { reqUrl += (reqUrl.includes('?') ? '&' : '?') + 'pv_token=' + encodeURIComponent(tok) + '&token=' + encodeURIComponent(tok); } const res = await fetch(reqUrl, {
-        method,
-        headers,
-        body: body ? (isForm ? body : JSON.stringify(body)) : undefined
-      });
-      if (res.status === 401 && res.headers.get('www-authenticate')) {
-        openServerModal();
-        throw new Error('LocalWP Live Link requires Username & Password — enter them in Settings.');
+      let lastNetworkErr = null;
+      for (let i = 0; i < bases.length; i++) {
+        let reqUrl = bases[i] + path;
+        if (tok) {
+          reqUrl += (reqUrl.includes('?') ? '&' : '?') + 'pv_token=' + encodeURIComponent(tok) + '&token=' + encodeURIComponent(tok);
+        }
+        try {
+          const res = await fetch(reqUrl, {
+            method,
+            headers,
+            body: body ? (isForm ? body : JSON.stringify(body)) : undefined
+          });
+          if (res.status === 404 && i === 0) continue;
+          if (res.status === 401 && res.headers.get('www-authenticate')) {
+            openServerModal();
+            throw new Error('LocalWP Live Link password is blocking the app. Turn off Live Link password or use a public tunnel.');
+          }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.message || `Request failed (HTTP ${res.status})`);
+          }
+          return data;
+        } catch (err) {
+          if (err && err.name === 'TypeError') {
+            lastNetworkErr = err;
+            continue;
+          }
+          throw err;
+        }
       }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.message || 'Request failed');
-      }
-      return data;
+      openServerModal();
+      throw new Error('Cannot reach server (' + normalizePortalUrl(state.portalUrl) + '). Check that LocalWP Live Link is running & updated in Settings (⚙️).');
     }
 
     function showScr(id) {
@@ -1179,8 +1225,36 @@
       document.getElementById('serverModal').classList.remove('open');
     }
 
+    async function testServerConfig() {
+      const box = document.getElementById('serverTestStatus');
+      const raw = document.getElementById('cfgPortalUrl').value.trim();
+      const norm = normalizePortalUrl(raw);
+      box.classList.remove('hidden');
+      if (!norm) {
+        box.className = 'p-2.5 rounded-xl text-[11px] font-bold border bg-red-50 border-red-300 text-red-900';
+        box.textContent = 'Enter a valid https:// URL first.';
+        return;
+      }
+      box.className = 'p-2.5 rounded-xl text-[11px] font-bold border bg-slate-50 border-slate-300 text-slate-800';
+      box.textContent = 'Testing connection to ' + norm + '...';
+      try {
+        const r = await fetch(norm + '/wp-json/pakvault/v1/public/shops', { method: 'GET' });
+        if (r.ok) {
+          box.className = 'p-2.5 rounded-xl text-[11px] font-bold border bg-emerald-50 border-emerald-300 text-emerald-900';
+          box.textContent = 'Connected! Server is live and ready.';
+        } else {
+          box.className = 'p-2.5 rounded-xl text-[11px] font-bold border bg-amber-50 border-amber-300 text-amber-950';
+          box.textContent = 'Server responded with HTTP ' + r.status + '. Check Live Link password or permalinks.';
+        }
+      } catch (e) {
+        box.className = 'p-2.5 rounded-xl text-[11px] font-bold border bg-red-50 border-red-300 text-red-900';
+        box.textContent = 'Failed to reach ' + norm + '. Make sure LocalWP Live Link is active (not paused/expired) and has no edge password lock.';
+      }
+    }
+
     function saveServerConfig() {
-      state.portalUrl = document.getElementById('cfgPortalUrl').value.trim();
+      const norm = normalizePortalUrl(document.getElementById('cfgPortalUrl').value.trim());
+      state.portalUrl = norm;
       state.liveUser = document.getElementById('cfgLiveUser').value.trim();
       state.livePass = document.getElementById('cfgLivePass').value.trim();
       localStorage.setItem('pv_gh_url', state.portalUrl);
